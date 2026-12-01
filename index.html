@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ville-Port — CTF web : une ville entière à pirater</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-stamp">CTF</span>
+    <div>
+      <h1>VILLE-PORT</h1>
+      <p>Une ville entière à pirater — objectif : prendre l'antenne de la radio locale</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="progress"><span id="score">0</span>/12 flags<div class="bar"><i id="bar"></i></div></div>
+    <button id="btn-carnet" class="btn">Carnet d'enquête</button>
+  </div>
+</header>
+
+<main class="map-wrap">
+  <svg id="map" viewBox="0 0 1000 640" role="img" aria-label="Plan de Ville-Port">
+    <defs>
+      <pattern id="waves" width="40" height="14" patternUnits="userSpaceOnUse">
+        <path d="M0 7 Q10 0 20 7 T40 7" fill="none" stroke="#6f9aa1" stroke-width="1.4"/>
+      </pattern>
+      <pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse">
+        <circle cx="3" cy="3" r="1" fill="#9bb07a"/><circle cx="9" cy="9" r="1" fill="#9bb07a"/>
+      </pattern>
+    </defs>
+
+    <!-- terrain -->
+    <rect width="1000" height="640" fill="#efe6d2"/>
+    <path d="M0 470 Q120 440 240 480 T470 500 Q560 520 640 500 T1000 470 V640 H0Z" fill="#a9c6c9"/>
+    <path d="M0 470 Q120 440 240 480 T470 500 Q560 520 640 500 T1000 470 V640 H0Z" fill="url(#waves)" opacity=".55"/>
+    <rect x="860" y="40" width="110" height="90" rx="10" fill="url(#grass)" stroke="#b9c79c"/>
+    <text x="915" y="92" class="map-small" text-anchor="middle">Parc</text>
+
+    <!-- rues -->
+    <g class="streets">
+      <path d="M40 220 H960"/><path d="M40 410 H900"/>
+      <path d="M250 40 V470"/><path d="M470 40 V500"/><path d="M720 40 V470"/>
+      <path d="M470 500 L470 560"/>
+    </g>
+    <text x="120" y="240" class="street-name">Rue des Mouettes</text>
+    <text x="90" y="404" class="street-name">Quai Lumière</text>
+    <text x="478" y="160" class="street-name" transform="rotate(90 478 160)">Av. du Port</text>
+
+    <!-- quai / port -->
+    <rect x="430" y="520" width="80" height="14" fill="#8a6b4c"/>
+    <rect x="455" y="534" width="14" height="60" fill="#8a6b4c"/>
+    <path d="M520 575 l40 0 l-8 14 h-24z" fill="#c4553b"/><path d="M540 575 v-22 l14 18z" fill="#fff"/>
+
+    <!-- BÂTIMENTS -->
+    <g class="bat" data-site="tourisme" transform="translate(100 90)">
+      <rect x="0" y="30" width="110" height="70" fill="#d9c28f" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M-8 30 L55 0 L118 30Z" fill="#8f4b32" stroke="#3b2f22" stroke-width="2"/>
+      <rect x="44" y="64" width="22" height="36" fill="#3b2f22"/>
+      <circle cx="55" cy="44" r="8" fill="#fff" stroke="#3b2f22"/><path d="M55 44 v-5 M55 44 h4" stroke="#3b2f22"/>
+      <text x="55" y="122" class="lbl">Office de Tourisme</text>
+    </g>
+
+    <g class="bat" data-site="boulangerie" transform="translate(300 100)">
+      <rect x="0" y="20" width="120" height="70" fill="#f2c9b8" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M-6 20 h132 l-10 -18 h-112z" fill="#c76b55" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M0 20 h120" stroke="#fff" stroke-width="6" stroke-dasharray="10 10"/>
+      <rect x="14" y="40" width="50" height="30" fill="#fff8e7" stroke="#3b2f22"/>
+      <rect x="80" y="44" width="26" height="46" fill="#3b2f22"/>
+      <text x="60" y="112" class="lbl">Boulangerie</text>
+    </g>
+
+    <g class="bat" data-site="mairie" transform="translate(520 60)">
+      <rect x="0" y="40" width="160" height="90" fill="#e8e1d1" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M-10 40 L80 6 L170 40Z" fill="#5b6b8c" stroke="#3b2f22" stroke-width="2"/>
+      <g fill="#fff" stroke="#3b2f22"><rect x="18" y="56" width="16" height="64"/><rect x="48" y="56" width="16" height="64"/><rect x="96" y="56" width="16" height="64"/><rect x="126" y="56" width="16" height="64"/></g>
+      <rect x="70" y="80" width="20" height="50" fill="#3b2f22"/>
+      <path d="M80 6 v-20" stroke="#3b2f22" stroke-width="2"/><rect x="80" y="-14" width="18" height="10" fill="#3466a8"/>
+      <text x="80" y="152" class="lbl">Mairie</text>
+    </g>
+
+    <g class="bat" data-site="bibliotheque" transform="translate(770 95)">
+      <rect x="0" y="20" width="120" height="70" fill="#cdbfa3" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M-6 20 h132 v-12 h-132z" fill="#6c4b3a" stroke="#3b2f22" stroke-width="2"/>
+      <g fill="#3b2f22"><rect x="14" y="36" width="8" height="54"/><rect x="40" y="36" width="8" height="54"/><rect x="72" y="36" width="8" height="54"/><rect x="98" y="36" width="8" height="54"/></g>
+      <text x="60" y="112" class="lbl">Bibliothèque</text>
+    </g>
+
+    <g class="bat" data-site="commissariat" transform="translate(300 270)">
+      <rect x="0" y="20" width="130" height="80" fill="#c9d3e3" stroke="#3b2f22" stroke-width="2"/>
+      <rect x="-4" y="8" width="138" height="14" fill="#25406b" stroke="#3b2f22" stroke-width="2"/>
+      <g fill="#fff" stroke="#3b2f22"><rect x="14" y="36" width="24" height="20"/><rect x="92" y="36" width="24" height="20"/></g>
+      <rect x="52" y="56" width="26" height="44" fill="#3b2f22"/>
+      <circle cx="65" cy="40" r="7" fill="#3a6fd8" class="gyro"/>
+      <text x="65" y="122" class="lbl">Commissariat</text>
+    </g>
+
+    <g class="bat" data-site="banque" transform="translate(560 270)">
+      <rect x="0" y="30" width="130" height="80" fill="#e3dccb" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M-8 30 L65 4 L138 30Z" fill="#2f4a3e" stroke="#3b2f22" stroke-width="2"/>
+      <g fill="#cfc4ab" stroke="#3b2f22"><rect x="12" y="40" width="10" height="70"/><rect x="40" y="40" width="10" height="70"/><rect x="80" y="40" width="10" height="70"/><rect x="108" y="40" width="10" height="70"/></g>
+      <text x="65" y="22" class="map-small" text-anchor="middle" fill="#fff">€</text>
+      <text x="65" y="132" class="lbl">Banque du Port</text>
+    </g>
+
+    <g class="bat" data-site="radio" transform="translate(800 275)">
+      <rect x="0" y="60" width="100" height="60" fill="#3a3346" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M50 60 L35 -20 M50 60 L65 -20 M38 0 h24 M42 -12 h16 M36 20 h28 M34 40 h32" stroke="#c4553b" stroke-width="3"/>
+      <circle cx="50" cy="-24" r="5" fill="#ff5a4e" class="blink"/>
+      <g class="waves-radio" fill="none" stroke="#ff5a4e" stroke-width="2"><path d="M64 -34 q10 10 0 20"/><path d="M72 -40 q16 16 0 32"/><path d="M36 -34 q-10 10 0 20"/><path d="M28 -40 q-16 16 0 32"/></g>
+      <text x="50" y="96" class="map-small" text-anchor="middle" fill="#ffd36b">FM 104.7</text>
+      <text x="50" y="142" class="lbl">Radio Ville-Port</text>
+    </g>
+
+    <g class="bat" data-site="phare" transform="translate(140 420)">
+      <path d="M-30 90 Q0 70 40 88 Q70 96 80 90 L80 110 H-30Z" fill="#7c766b"/>
+      <path d="M10 88 L18 10 H38 L46 88Z" fill="#f4efe4" stroke="#3b2f22" stroke-width="2"/>
+      <path d="M13 60 H43 M15 35 H41" stroke="#c4553b" stroke-width="8"/>
+      <rect x="16" y="-6" width="24" height="16" fill="#ffe08a" stroke="#3b2f22" stroke-width="2" class="lamp"/>
+      <path d="M12 -6 L28 -20 L44 -6Z" fill="#c4553b" stroke="#3b2f22" stroke-width="2"/>
+      <text x="28" y="128" class="lbl">Le Phare</text>
+    </g>
+
+    <!-- boussole -->
+    <g transform="translate(940 590)"><circle r="26" fill="#f6efdf" stroke="#3b2f22"/><path d="M0 -22 L6 0 L0 22 L-6 0Z" fill="#3b2f22"/><text y="-30" text-anchor="middle" class="map-small">N</text></g>
+    <text x="40" y="620" class="map-small">Plan officiel — Office de Tourisme de Ville-Port · échelle approximative</text>
+  </svg>
+  <p class="map-hint">Clique sur un bâtiment pour ouvrir son site. Les bâtiments fermés s'ouvrent quand tu avances dans l'enquête.</p>
+</main>
+
+<!-- Navigateur simulé -->
+<div id="browser" class="browser hidden" aria-hidden="true">
+  <div class="win">
+    <div class="chrome">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <button id="nav-back" class="nav" title="Précédent">←</button>
+      <button id="nav-fwd" class="nav" title="Suivant">→</button>
+      <button id="nav-reload" class="nav" title="Recharger">⟳</button>
+      <form id="addr-form" class="addr"><span class="lock">🔓</span><input id="addr" spellcheck="false" autocomplete="off"></form>
+      <button id="nav-close" class="nav close" title="Fermer">✕</button>
+    </div>
+    <div id="page" class="page"></div>
+  </div>
+</div>
+
+<!-- Carnet -->
+<aside id="carnet" class="carnet hidden" aria-hidden="true">
+  <div class="carnet-head">
+    <h2>Carnet d'enquête</h2>
+    <button id="carnet-close" class="nav close">✕</button>
+  </div>
+  <form id="flag-form" class="flag-form">
+    <input id="flag-input" placeholder="VP{...}" spellcheck="false" autocomplete="off">
+    <button class="btn">Valider</button>
+  </form>
+  <ol id="flag-list" class="flag-list"></ol>
+  <button id="reset" class="btn ghost">Réinitialiser la partie</button>
+</aside>
+
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
